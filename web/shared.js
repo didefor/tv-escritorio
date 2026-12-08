@@ -12,10 +12,11 @@ const WEEK = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quint
 const WEEK_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
+// codigo WMO (Open-Meteo) -> [ate o codigo, emoji, texto, icone]
 const WMO = [
-  [0, '☀️', 'Céu limpo'], [1, '🌤️', 'Poucas nuvens'], [2, '⛅', 'Parcialmente nublado'], [3, '☁️', 'Nublado'],
-  [48, '🌫️', 'Neblina'], [57, '🌦️', 'Garoa'], [67, '🌧️', 'Chuva'], [77, '🌨️', 'Neve'],
-  [82, '🌦️', 'Pancadas de chuva'], [86, '🌨️', 'Neve'], [99, '⛈️', 'Trovoadas'],
+  [0, '☀️', 'Céu limpo', 'sol'], [1, '🌤️', 'Poucas nuvens', 'sol-nuvem'], [2, '⛅', 'Parcialmente nublado', 'sol-nuvem'],
+  [3, '☁️', 'Nublado', 'nublado'], [48, '🌫️', 'Neblina', 'neblina'], [57, '🌦️', 'Garoa', 'garoa'], [67, '🌧️', 'Chuva', 'chuva'],
+  [77, '🌨️', 'Neve', 'neve'], [82, '🌦️', 'Pancadas de chuva', 'pancadas'], [86, '🌨️', 'Neve', 'neve'], [99, '⛈️', 'Trovoadas', 'trovoada'],
 ]
 const wmo = code => WMO.find(w => code <= w[0]) || WMO[WMO.length - 1]
 

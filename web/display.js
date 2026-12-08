@@ -177,7 +177,11 @@ const MAKE = {
     paint(el, it)
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${it.lat}&longitude=${it.lon}&current=temperature_2m,weather_code` +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7'
-    let first = true
+    const icon = (code, cls) => { const im = new Image(); im.className = 'wi' + (cls ? ' ' + cls : ''); im.alt = wmo(code)[2]; im.src = 'wx-' + wmo(code)[3] + '.svg'; return im }
+    const deg = v => Math.round(v) + '°'
+    const rain = p => { const r = $('div', 'rain' + (p >= 50 ? ' hi' : '')); r.append($('span', 'drop'), p + '%'); return r }
+    const dayName = (dly, i) => (i === 0 ? 'Hoje' : WEEK_SHORT[new Date(dly.time[i] + 'T12:00:00').getDay()])
+    let first = true, clockT = 0
     const draw = async () => {
       let o
       try {
@@ -186,62 +190,62 @@ const MAKE = {
         if (first) { note(el, 'Previsão indisponível (sem internet)'); first = false; api.ready() }
         return
       }
-      el.replaceChildren()
-      if (it.mode === 'full') { full(o); if (first) { first = false; api.ready() } return }
-      const w = $('div', 'wx'), days = $('div', 'days')
-      w.append($('div', 'city', it.city), days)
-      const dly = o.daily
-      const n = it.mode === 'today' ? 1 : dly.time.length
-      const tall = it.mode !== 'today' && el.clientHeight > el.clientWidth * 1.15
-      if (tall) w.classList.add('rows')
-      for (let i = 0; i < n; i++) {
-        const [, ic, desc] = wmo(i === 0 && o.current ? o.current.weather_code : dly.weather_code[i])
-        const dt = new Date(dly.time[i] + 'T12:00:00')
-        const d = $('div', 'd' + (i === 0 ? ' now' : ''))
-        d.append($('div', null, i === 0 ? 'Hoje' : WEEK_SHORT[dt.getDay()]), $('div', 'ic', ic))
-        if (it.mode === 'today') {
-          const t = $('div', 'mx', Math.round(o.current.temperature_2m) + '°')
-          t.style.fontSize = '2.6em'
-          d.append(t, $('div', null, desc))
-        }
-        d.append($('div', 'mx', Math.round(dly.temperature_2m_max[i]) + '°'), $('div', 'mn', Math.round(dly.temperature_2m_min[i]) + '°'))
-        if (dly.precipitation_probability_max[i] != null) d.append($('div', 'rain', '💧 ' + dly.precipitation_probability_max[i] + '%'))
-        days.append(d)
-      }
-      el.append(w)
-      const per = tall ? el.clientHeight / n : el.clientWidth / n
-      w.style.fontSize = Math.max(9, Math.min(tall ? per * 0.32 : per * 0.17, el.clientHeight * (tall ? 0.05 : 0.09))) + 'px'
-      if (it.mode === 'today') fit(w, el, unit(el) * 0.06)
-      if (first) { first = false; api.ready() }
-    }
-    // agora (cidade, hora, temperatura) a esquerda e os proximos dias a direita
-    let clockT = 0
-    const full = o => {
       clearInterval(clockT)
-      const w = $('div', 'wxf'), now = $('div', 'now'), next = $('div', 'next')
-      const hm = $('div', 'hm'), dt = $('div', 'dt'), cur = $('div', 'cur')
-      const [, ic, desc] = wmo(o.current.weather_code)
-      cur.append($('span', 'ic', ic), $('span', 't', Math.round(o.current.temperature_2m) + '°C'))
-      now.append($('div', 'city', it.city), hm, dt, cur, $('div', 'desc', desc))
-      const tick = () => {
-        const n = new Date()
-        hm.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes())
-        dt.textContent = `${cap(WEEK_SHORT[n.getDay()])}, ${n.getDate()} de ${MONTHS[n.getMonth()]}`
+      el.replaceChildren()
+      const dly = o.daily, W = el.clientWidth, H = el.clientHeight
+      const w = $('div', 'wx2 ' + (it.mode || 'week'))
+      const day = (i, extra) => {
+        const d = $('div', 'd' + (extra || ''))
+        d.append($('div', 'dn', dayName(dly, i)), icon(dly.weather_code[i]))
+        const t = $('div', 'mm')
+        t.append($('b', null, deg(dly.temperature_2m_max[i])), $('span', null, deg(dly.temperature_2m_min[i])))
+        d.append(t)
+        if (dly.precipitation_probability_max[i] != null) d.append(rain(dly.precipitation_probability_max[i]))
+        return d
       }
-      tick()
-      clockT = setInterval(tick, 10000)
-      const dly = o.daily
-      const count = Math.max(1, Math.min(dly.time.length, Math.round(el.clientWidth / el.clientHeight * 1.4)))
-      for (let i = 0; i < count; i++) {
-        const d = $('div', 'd')
-        const day = new Date(dly.time[i] + 'T12:00:00')
-        d.append($('div', 'wd', i === 0 ? 'Hoje' : WEEK_SHORT[day.getDay()]), $('div', 'ic', wmo(dly.weather_code[i])[1]),
-          $('div', 'mm', Math.round(dly.temperature_2m_max[i]) + '° / ' + Math.round(dly.temperature_2m_min[i]) + '°'))
-        next.append(d)
+      if (it.mode === 'today') {
+        const c = $('div', 'center')
+        const row = $('div', 'big')
+        row.append(icon(o.current.weather_code, 'lg'), $('div', 'temp', deg(o.current.temperature_2m)))
+        const mm = $('div', 'meta', `Máx ${deg(dly.temperature_2m_max[0])}  ·  Mín ${deg(dly.temperature_2m_min[0])}`)
+        c.append($('div', 'city', it.city), row, $('div', 'cond', wmo(o.current.weather_code)[2]), mm)
+        if (dly.precipitation_probability_max[0] != null) c.append(rain(dly.precipitation_probability_max[0]))
+        w.append(c)
+        w.style.fontSize = Math.max(10, Math.min(H * 0.075, W * 0.06)) + 'px'
+      } else if (it.mode === 'full') {
+        // agora (cidade, temperatura, hora) a esquerda e os proximos dias a direita
+        const now = $('div', 'now'), next = $('div', 'next')
+        const top = $('div', 'city', it.city)
+        const row = $('div', 'big'), info = $('div', 'info')
+        info.append($('div', 'cond', wmo(o.current.weather_code)[2]),
+          $('div', 'meta', `Máx ${deg(dly.temperature_2m_max[0])} · Mín ${deg(dly.temperature_2m_min[0])}`))
+        if (dly.precipitation_probability_max[0] != null) info.append(rain(dly.precipitation_probability_max[0]))
+        row.append(icon(o.current.weather_code, 'lg'), $('div', 'temp', deg(o.current.temperature_2m)), info)
+        const clock = $('div', 'clock')
+        const tick = () => {
+          const n = new Date()
+          clock.replaceChildren($('b', null, pad(n.getHours()) + ':' + pad(n.getMinutes())), $('span', null, `${cap(WEEK[n.getDay()])}, ${n.getDate()} de ${MONTHS[n.getMonth()]}`))
+        }
+        tick()
+        clockT = setInterval(tick, 10000)
+        now.append(top, row, clock)
+        const count = Math.max(1, Math.min(dly.time.length - 1, Math.floor((W * 0.58) / (H * 0.55))))
+        for (let i = 1; i <= count; i++) next.append(day(i))
+        w.append(now, next)
+        w.style.fontSize = Math.max(9, Math.min(H * 0.072, W * 0.016)) + 'px'
+      } else {
+        const tall = H > W * 1.15
+        if (tall) w.classList.add('rows')
+        const days = $('div', 'days')
+        // zona estreita: menos dias, para nao espremer
+        const n = Math.min(dly.time.length, Math.max(3, Math.floor(tall ? H / (W * 0.28) : W / (H * 0.42))))
+        for (let i = 0; i < n; i++) days.append(day(i, i === 0 ? ' today' : ''))
+        w.append($('div', 'city', it.city), days)
+        const per = tall ? H / n : W / n
+        w.style.fontSize = Math.max(9, Math.min(tall ? per * 0.3 : per * 0.17, tall ? W * 0.06 : H * 0.075)) + 'px'
       }
-      w.append(now, next)
       el.append(w)
-      w.style.fontSize = Math.max(9, Math.min(el.clientHeight * 0.075, el.clientWidth * 0.022)) + 'px'
+      if (first) { first = false; api.ready() }
     }
     draw()
     const iv = setInterval(draw, 30 * 60000)
@@ -517,7 +521,7 @@ bar.addEventListener('click', e => {
   if (a) window.api.win(a)
 })
 const fsBtn = document.getElementById('fsbtn')
-const setFs = on => { fsBtn.textContent = on ? 'Sair da tela cheia' : 'Tela cheia' }
+const setFs = on => { fsBtn.querySelector('.t').textContent = on ? 'Sair da tela cheia' : 'Tela cheia'; fsBtn.classList.toggle('off', !on) }
 window.api.onFullscreen(setFs)
 
 let resizeT = 0

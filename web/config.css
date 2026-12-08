@@ -1,7 +1,7 @@
 :root { --bg: #f4f5f3; --card: #fff; --ink: #1c2321; --muted: #5f6b67; --line: #d9deda; --accent: #0f6b57; --danger: #b3261e; color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); display: flex; flex-direction: column; }
 h1 { font-size: 20px; margin: 0; } h2 { font-size: 16px; margin: 0; } p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; min-height: 34px; white-space: nowrap; }
