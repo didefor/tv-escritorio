@@ -216,7 +216,7 @@ function openConfig() {
     })
     if (c === 0) e.preventDefault()
   })
-  configWin.on('closed', () => { configWin = null; if (pendingUpdate) installUpdate() })
+  configWin.on('closed', () => { configWin = null })
   configWin.loadURL(base + '/app/config.html')
 }
 
@@ -284,24 +284,44 @@ handle('win', (e, action) => {
   }
 })
 
-// ---------- atualizacao automatica (versoes publicadas no GitHub) ----------
-let pendingUpdate = null
-function installUpdate() {
-  // com a configuracao aberta, espera fechar para nao perder alteracoes
-  if (configWin) return
-  if (display) display.webContents.send('update', pendingUpdate)
-  setTimeout(() => autoUpdater.quitAndInstall(true, true), 8000)
+// ---------- atualizacoes (versoes publicadas no GitHub) ----------
+// Verifica ao abrir e uma vez por dia; baixa em segundo plano e avisa com o sininho.
+// Instala quando alguem clica em "Atualizar agora" ou na proxima vez que o app fechar.
+const DAY = 24 * 60 * 60 * 1000
+let upd = { status: 'idle', version: null, percent: 0, error: '', checkedAt: 0 }
+function setUpd(patch) {
+  upd = { ...upd, ...patch }
+  for (const w of [display, configWin]) if (w && !w.isDestroyed()) w.webContents.send('upd', upd)
+}
+function checkUpdates() {
+  if (!app.isPackaged) { setUpd({ status: 'dev', checkedAt: Date.now() }); return }
+  if (upd.status === 'checking' || upd.status === 'downloading' || upd.status === 'ready') return
+  setUpd({ status: 'checking', error: '' })
+  autoUpdater.checkForUpdates().catch(e => setUpd({ status: 'error', error: (e && e.message) || String(e), checkedAt: Date.now() }))
 }
 function startUpdates() {
   if (!app.isPackaged) return
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallOnAppQuit = true
-  autoUpdater.on('error', e => console.error('atualizacao:', e && e.message))
-  autoUpdater.on('update-downloaded', info => { pendingUpdate = info.version; installUpdate() })
-  const check = () => autoUpdater.checkForUpdates().catch(() => {}) // sem internet: tenta de novo depois
-  setTimeout(check, 60 * 1000)
-  setInterval(check, 30 * 60 * 1000)
+  autoUpdater.on('update-available', i => setUpd({ status: 'downloading', version: i.version, percent: 0, checkedAt: Date.now() }))
+  autoUpdater.on('update-not-available', () => setUpd({ status: 'none', checkedAt: Date.now() }))
+  autoUpdater.on('download-progress', p => setUpd({ status: 'downloading', percent: Math.round(p.percent || 0) }))
+  autoUpdater.on('update-downloaded', i => setUpd({ status: 'ready', version: i.version, percent: 100 }))
+  autoUpdater.on('error', e => { if (upd.status !== 'ready') setUpd({ status: 'error', error: (e && e.message) || String(e), checkedAt: Date.now() }) })
+  setTimeout(checkUpdates, 60 * 1000)
+  // confere de hora em hora se ja passou um dia desde a ultima verificacao (resiste a suspensao)
+  setInterval(() => { if (Date.now() - upd.checkedAt >= DAY) checkUpdates() }, 60 * 60 * 1000)
 }
+function installUpdate() {
+  if (upd.status !== 'ready') return false
+  if (display && !display.isDestroyed()) display.webContents.send('updating', upd.version)
+  if (configWin && !configWin.isDestroyed()) configWin.destroy()
+  setTimeout(() => autoUpdater.quitAndInstall(true, true), 4000)
+  return true
+}
+handle('upd:get', () => upd)
+handle('upd:check', () => { checkUpdates(); return upd })
+handle('upd:install', () => installUpdate())
 
 // ---------- inicio ----------
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')

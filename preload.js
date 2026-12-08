@@ -9,5 +9,9 @@ contextBridge.exposeInMainWorld('api', {
   win: action => ipcRenderer.invoke('win', action),
   onConfig: fn => ipcRenderer.on('cfg', (e, c) => fn(c)),
   onFullscreen: fn => ipcRenderer.on('fs', (e, v) => fn(v)),
-  onUpdate: fn => ipcRenderer.on('update', (e, v) => fn(v)),
+  onUpdating: fn => ipcRenderer.on('updating', (e, v) => fn(v)),
+  onUpd: fn => ipcRenderer.on('upd', (e, v) => fn(v)),
+  updGet: () => ipcRenderer.invoke('upd:get'),
+  updCheck: () => ipcRenderer.invoke('upd:check'),
+  updInstall: () => ipcRenderer.invoke('upd:install'),
 })

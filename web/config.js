@@ -361,10 +361,53 @@ document.getElementById('show').addEventListener('click', () => window.api.win('
 addEventListener('resize', sizeCanvas)
 addEventListener('keydown', e => { if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); document.getElementById('save').click() } })
 
+// ---------- atualizacoes ----------
+let appVersion = '', updState = null
+const verEl = document.getElementById('ver'), updBtn = document.getElementById('updbtn'), cbell = document.getElementById('cbell')
+const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+function showUpd(u) {
+  const was = updState && updState.status
+  updState = u
+  const ready = u.status === 'ready'
+  cbell.querySelector('.dot').hidden = !ready
+  cbell.classList.toggle('on', ready)
+  if (ready && was !== 'ready') { cbell.classList.remove('on'); void cbell.offsetWidth; cbell.classList.add('on') }
+  cbell.title = ready ? `Atualização pendente: versão ${u.version}` : 'Nenhuma atualização pendente'
+  updBtn.classList.toggle('ready', ready)
+  updBtn.disabled = u.status === 'checking' || u.status === 'downloading'
+  const map = {
+    idle: [`versão ${appVersion}`, 'Buscar atualização'],
+    none: [`versão ${appVersion} · em dia`, 'Buscar atualização'],
+    checking: ['Procurando atualização…', 'Buscar atualização'],
+    downloading: [`Baixando versão ${u.version}… ${u.percent || 0}%`, 'Baixando…'],
+    ready: [`Versão ${u.version} pronta para instalar`, 'Atualizar agora'],
+    error: ['Não foi possível verificar (sem internet?)', 'Tentar de novo'],
+    dev: [`versão ${appVersion} (modo de teste)`, 'Buscar atualização'],
+  }
+  const [txt, btn] = map[u.status] || map.idle
+  verEl.textContent = txt
+  verEl.title = [u.error, u.checkedAt && `Última verificação às ${hhmm(u.checkedAt)}`].filter(Boolean).join(' · ')
+  updBtn.textContent = btn
+}
+updBtn.addEventListener('click', async () => {
+  if (updState && updState.status === 'ready') {
+    const dirty = !document.getElementById('save').disabled
+    const msg = dirty ? 'Há alterações não salvas que serão perdidas. Atualizar mesmo assim?' : `Instalar a versão ${updState.version} agora? A TV fecha e volta sozinha em alguns segundos.`
+    if (!confirm(msg)) return
+    await window.api.updInstall()
+    return
+  }
+  const u = await window.api.updCheck()
+  if (u.status === 'dev') alert('A busca por atualização só funciona no aplicativo instalado.')
+  showUpd(u)
+})
+window.api.onUpd(showUpd)
+
 ;(async () => {
   const info = await window.api.info()
   mediaBase = info.media
-  document.getElementById('ver').textContent = 'versão ' + info.version
+  appVersion = info.version
+  showUpd(await window.api.updGet())
   ratio = info.screen.width / info.screen.height || 16 / 9
   cfg = await window.api.getConfig()
   savedJson = JSON.stringify(cfg)

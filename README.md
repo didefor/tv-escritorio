@@ -16,7 +16,7 @@ Aplicativo para Windows que mostra conteúdo na TV do escritório: vídeos, imag
 ## Atualizações
 
 Cada envio para o `main` compila e publica uma versão nova (`2.1.N`) pelo GitHub Actions.
-O app instalado procura atualização 1 minuto depois de abrir e a cada 30 minutos, baixa em segundo plano, avisa na tela e se reinstala sozinho. Se a configuração estiver aberta, espera ela ser fechada.
+O app instalado procura atualização 1 minuto depois de abrir e depois uma vez por dia, e baixa em segundo plano. Quando há uma versão pronta, aparece um sininho na barra da TV e na configuração; o botão "Atualizar agora" instala na hora. Se ninguém clicar, ela é instalada na próxima vez que o app fechar (por exemplo, ao desligar o computador). O botão "Buscar atualização", na configuração, verifica na hora.
 
 ## Desenvolvimento
 

@@ -521,13 +521,21 @@ bar.addEventListener('click', e => {
   if (a) window.api.win(a)
 })
 const fsBtn = document.getElementById('fsbtn')
-const setFs = on => { fsBtn.querySelector('.t').textContent = on ? 'Sair da tela cheia' : 'Tela cheia'; fsBtn.classList.toggle('off', !on) }
+const setFs = on => { const t = on ? 'Sair da tela cheia' : 'Tela cheia'; fsBtn.title = t; fsBtn.setAttribute('aria-label', t); fsBtn.classList.toggle('off', !on) }
 window.api.onFullscreen(setFs)
 
 let resizeT = 0
 addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => current && render(current), 300) })
 window.api.onConfig(render)
-window.api.onUpdate(v => { const u = document.getElementById('upd'); u.textContent = `Atualizando para a versão ${v}… a tela volta em instantes.`; u.hidden = false })
+const bell = document.getElementById('bell')
+const showUpd = u => {
+  bell.hidden = u.status !== 'ready'
+  const t = `Atualização para a versão ${u.version} pronta — abra a configuração para instalar`
+  bell.title = t; bell.setAttribute('aria-label', t)
+}
+window.api.onUpd(showUpd)
+window.api.updGet().then(showUpd)
+window.api.onUpdating(v => { const u = document.getElementById('upd'); u.textContent = `Atualizando para a versão ${v}… a tela volta em instantes.`; u.hidden = false })
 ;(async () => {
   const info = await window.api.info()
   mediaBase = info.media

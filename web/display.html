@@ -14,10 +14,11 @@
 </div>
 <div id="upd" hidden></div>
 <div id="bar" role="toolbar" aria-label="Controles da tela">
-  <button data-a="config"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Configurar</span></button>
-  <button data-a="fullscreen" id="fsbtn"><span class="i-exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></span><span class="i-enter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="t">Sair da tela cheia</span></button>
-  <button data-a="minimize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h14"/></svg><span>Minimizar</span></button>
-  <button data-a="close" class="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Fechar</span></button>
+  <button data-a="config" id="bell" class="bell" hidden title="Atualização pronta" aria-label="Atualização pronta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i class="dot"></i></button>
+  <button data-a="config" title="Configurar" aria-label="Configurar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
+  <button data-a="fullscreen" id="fsbtn" title="Sair da tela cheia" aria-label="Sair da tela cheia"><span class="i-exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></span><span class="i-enter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></button>
+  <button data-a="minimize" title="Minimizar" aria-label="Minimizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h14"/></svg></button>
+  <button data-a="close" class="close" title="Fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <script src="qrcode.js"></script>
 <script src="shared.js"></script>

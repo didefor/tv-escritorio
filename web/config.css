@@ -46,3 +46,13 @@ dialog footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #17211e; color: #fff; padding: 10px 18px; border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
 @media (max-width: 1100px) { main { grid-template-columns: 1fr; overflow: auto; } .panel { overflow: visible; } }
 .qrow.m { grid-template-columns: 1fr 1fr auto; }
+
+.updbox { display: flex; align-items: center; gap: 8px; padding-right: 12px; margin-right: 4px; border-right: 1px solid #2f3f39; }
+.cbell { position: relative; display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; color: #8fa39b; }
+.cbell svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cbell.on { color: #ffd166; animation: ring 1.2s ease-in-out 2; }
+.cbell .dot { position: absolute; top: 3px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #ff5a4e; box-shadow: 0 0 0 2px #17211e; }
+.cbell .dot[hidden] { display: none; }
+.top .updbox button.ready { background: #ffd166; border-color: #ffd166; color: #17211e; font-weight: 700; }
+@keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .cbell.on { animation: none; } }
