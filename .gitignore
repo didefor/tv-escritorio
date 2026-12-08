@@ -1,0 +1,6 @@
+node_modules/
+dist/
+instalador/
+*.log
+antigo-nuvem/
+.claude/

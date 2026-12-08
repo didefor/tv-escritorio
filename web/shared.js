@@ -1,0 +1,56 @@
+'use strict'
+// Usado pela tela de exibicao e pela configuracao.
+const KINDS = {
+  image: 'Imagem', video: 'Vídeo', youtube: 'YouTube', web: 'Site', clock: 'Relógio', calendar: 'Calendário',
+  weather: 'Previsão do tempo', rss: 'Notícias (RSS)', market: 'Cotações automáticas (TradingView)', embed: 'Código incorporado (Embed)', quotes: 'Cotações digitadas',
+  ticker: 'Letreiro', notice: 'Aviso',
+}
+const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '')
+const DEFAULT_BG = { clock: '#101418', calendar: '#f4f1ea', weather: '#1d4e89', rss: '#14171a', quotes: '#0f2b20', ticker: '#b3261e', notice: '#12355b' }
+const DEFAULT_FG = { calendar: '#1c2321' }
+const WEEK = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado']
+const WEEK_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+
+const WMO = [
+  [0, '☀️', 'Céu limpo'], [1, '🌤️', 'Poucas nuvens'], [2, '⛅', 'Parcialmente nublado'], [3, '☁️', 'Nublado'],
+  [48, '🌫️', 'Neblina'], [57, '🌦️', 'Garoa'], [67, '🌧️', 'Chuva'], [77, '🌨️', 'Neve'],
+  [82, '🌦️', 'Pancadas de chuva'], [86, '🌨️', 'Neve'], [99, '⛈️', 'Trovoadas'],
+]
+const wmo = code => WMO.find(w => code <= w[0]) || WMO[WMO.length - 1]
+
+function parseYouTube(s) {
+  s = String(s || '').trim()
+  const list = /[?&]list=([\w-]{10,64})/.exec(s)
+  const vid = /(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/.exec(s) || /^([\w-]{11})$/.exec(s)
+  return { video_id: vid ? vid[1] : '', list_id: list ? list[1] : '' }
+}
+
+/** Le RSS ou Atom. Retorna [{ title, date }]. */
+function parseFeed(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'text/xml')
+  if (doc.querySelector('parsererror')) throw new Error('O endereço não devolveu um feed RSS válido.')
+  const text = (n, sel) => { const e = n.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : '' }
+  const web = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : '' } catch { return '' } }
+  const byName = (n, name) => [...n.getElementsByTagNameNS('*', name)]
+  const items = [...doc.querySelectorAll('item, entry')].map(n => {
+    const d = new Date(text(n, 'pubDate') || text(n, 'updated') || text(n, 'published') || text(n, 'date'))
+    // resumo e foto: o HTML do feed e so lido, nunca exibido como HTML
+    const html = (byName(n, 'encoded')[0] || n.querySelector('description, summary') || {}).textContent || ''
+    const body = new DOMParser().parseFromString(html, 'text/html')
+    const summ = (n.querySelector('description, summary') || {}).textContent || ''
+    const desc = (/</.test(summ) ? new DOMParser().parseFromString(summ, 'text/html').body.textContent : summ || body.body.textContent)
+      .replace(/\s+/g, ' ').replace(/\s*(The post|O post) .*$/, '').trim().slice(0, 600)
+    let image = ''
+    for (const m of [...byName(n, 'content'), ...byName(n, 'thumbnail'), ...n.querySelectorAll('enclosure')]) {
+      const u = m.getAttribute('url'), t = m.getAttribute('type') || m.getAttribute('medium') || 'image'
+      if (u && /image/.test(t) && web(u)) { image = web(u); break }
+    }
+    if (!image) { const im = body.querySelector('img[src]'); if (im) image = web(im.getAttribute('src')) }
+    const al = n.querySelector('link[rel="alternate"][href]') || n.querySelector('link[href]')
+    const link = web(al ? al.getAttribute('href') : text(n, 'link'))
+    return { title: text(n, 'title'), date: isNaN(d) ? null : d, desc, image, link }
+  }).filter(i => i.title)
+  if (!items.length) throw new Error('O feed não tem notícias.')
+  return items
+}

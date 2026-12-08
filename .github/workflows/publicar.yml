@@ -1,0 +1,31 @@
+# A cada envio para o main: compila o instalador e publica uma nova versao.
+# Os aplicativos instalados encontram a versao nova e se atualizam sozinhos.
+name: Publicar versao
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # numero da versao: 2.1.<numero da execucao>, sempre crescente
+      - run: npm version "2.1.${{ github.run_number }}" --no-git-tag-version
+      - run: npx electron-builder --win nsis --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

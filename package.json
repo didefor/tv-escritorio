@@ -1,0 +1,55 @@
+{
+  "name": "tv-escritorio-local",
+  "productName": "TV Escritorio",
+  "version": "2.0.0",
+  "description": "Tela de TV do escritorio",
+  "author": "TV Escritorio",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "br.tvescritorio.local",
+    "productName": "TV Escritorio",
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**"
+    ],
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "include": "installer.nsh",
+      "artifactName": "TV-Escritorio-Instalador-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "didefor",
+        "repo": "tv-escritorio",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/didefor/tv-escritorio.git"
+  }
+}

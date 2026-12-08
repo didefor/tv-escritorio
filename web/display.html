@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TV Escritório</title>
+<link rel="stylesheet" href="display.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="empty" hidden>
+  <p>Nada configurado para esta tela.</p>
+  <p class="s">Mova o mouse e clique em Configurar.</p>
+</div>
+<div id="upd" hidden></div>
+<div id="bar" role="toolbar" aria-label="Controles da tela">
+  <button data-a="config">Configurar</button>
+  <button data-a="fullscreen" id="fsbtn">Sair da tela cheia</button>
+  <button data-a="minimize">Minimizar</button>
+  <button data-a="close" class="close">Fechar</button>
+</div>
+<script src="qrcode.js"></script>
+<script src="shared.js"></script>
+<script src="display.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: "Segoe UI", system-ui, sans-serif; }
+body { cursor: none; }
+body.mouse { cursor: default; }
+#stage { position: absolute; inset: 0; }
+.zone { position: absolute; overflow: hidden; background: #000; }
+.item { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .6s; background: inherit; }
+.item.on { opacity: 1; }
+.item img, .item video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.item.cover img, .item.cover video { object-fit: cover; }
+.item iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+.mid { position: absolute; left: 6%; right: 6%; top: 50%; transform: translateY(-50%); text-align: center; }
+.big { font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.sub { line-height: 1.3; margin-top: .3em; opacity: .85; white-space: pre-wrap; overflow-wrap: anywhere; }
+.title { font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+
+.tick { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
+.tick .lbl { font-weight: 700; padding: 0 .5em; margin-right: .6em; border-radius: .2em; background: rgb(255 255 255 / .16); }
+.tick .sep { opacity: .5; padding: 0 .9em; }
+.tick .q b { font-weight: 700; margin-right: .35em; }
+.tick .up { color: #7ee2a8; } .tick .down { color: #ff9b8f; }
+
+.cal { position: absolute; inset: 5%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.cal .wd { font-weight: 600; }
+.cal .day { font-weight: 800; line-height: 1; }
+.cal .my { opacity: .8; }
+.cal table { border-collapse: collapse; margin-top: .6em; font-variant-numeric: tabular-nums; }
+.cal th { opacity: .6; font-weight: 600; padding: .15em .35em; }
+.cal td { padding: .15em .35em; text-align: center; border-radius: .3em; }
+.cal td.today { background: #0f6b57; color: #fff; font-weight: 700; }
+.cal td.out { opacity: .25; }
+
+.wx { position: absolute; inset: 4%; display: flex; flex-direction: column; }
+.wx .city { font-weight: 600; opacity: .9; margin-bottom: .3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx .days { flex: 1; display: flex; gap: 2%; min-height: 0; }
+.wx .d { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15em; border-radius: .4em; background: rgb(255 255 255 / .08); }
+.wx .d.now { background: rgb(255 255 255 / .2); }
+.wx.rows .days { flex-direction: column; gap: 1.5%; }
+.wx.rows .d { flex-direction: row; justify-content: space-between; padding: 0 .6em; }
+.wx .ic { font-size: 1.6em; line-height: 1.1; }
+.wx .mx { font-weight: 700; } .wx .mn { opacity: .7; } .wx .rain { opacity: .85; font-size: .85em; }
+
+.news { position: absolute; inset: 5%; display: flex; flex-direction: column; gap: .5em; }
+.news h3 { margin: 0; font-size: 1em; opacity: .7; text-transform: uppercase; letter-spacing: .05em; }
+.news .n { border-left: .2em solid #0f8a6f; padding-left: .6em; }
+.news .n div { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.news .n small { opacity: .6; font-size: .7em; }
+
+.msg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 5%; opacity: .7; font-size: 18px; }
+
+#empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-size: 3vw; color: #c4d0ca; gap: .3em; }
+#empty[hidden] { display: none; }
+#empty p { margin: 0; } #empty .s { font-size: 1.8vw; color: #7c8a83; }
+
+#upd { position: fixed; left: 50%; bottom: 6%; transform: translateX(-50%); z-index: 20; padding: .7em 1.4em; border-radius: .6em; background: rgb(15 40 32 / .95); color: #fff; font: 600 max(16px, 1.6vw) "Segoe UI", sans-serif; box-shadow: 0 8px 30px rgb(0 0 0 / .5); }
+#upd[hidden] { display: none; }
+#bar { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; padding: 8px; border-radius: 10px; background: rgb(20 26 24 / .92); box-shadow: 0 6px 24px rgb(0 0 0 / .5); opacity: 0; pointer-events: none; transform: translateY(-8px); transition: opacity .2s, transform .2s; z-index: 10; }
+body.mouse #bar { opacity: 1; pointer-events: auto; transform: none; }
+#bar button { font: 600 15px "Segoe UI", sans-serif; color: #fff; background: #2c3e37; border: 0; border-radius: 7px; padding: 10px 14px; cursor: pointer; }
+#bar button:hover { background: #3d5a4f; } #bar .close:hover { background: #b3261e; }
+#bar button:focus-visible { outline: 2px solid #7fe0c6; outline-offset: 2px; }
+
+.wxf { position: absolute; inset: 0; display: flex; align-items: stretch; }
+.wxf .now { flex: 0 0 30%; display: flex; flex-direction: column; justify-content: center; padding: 0 1.2em; background: rgb(0 0 0 / .18); min-width: 0; }
+.wxf .city { font-weight: 700; font-size: 1.15em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wxf .hm { font-size: 2.4em; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.wxf .dt, .wxf .desc { opacity: .8; }
+.wxf .cur { display: flex; align-items: center; gap: .3em; margin-top: .2em; }
+.wxf .cur .ic { font-size: 2em; } .wxf .cur .t { font-size: 2.2em; font-weight: 700; }
+.wxf .next { flex: 1; display: flex; gap: 1.5%; padding: 3% 2%; min-width: 0; }
+.wxf .d { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25em; border-radius: .5em; background: rgb(255 255 255 / .1); }
+.wxf .d:first-child { background: rgb(255 255 255 / .22); }
+.wxf .d .wd { font-weight: 700; } .wxf .d .ic { font-size: 2.2em; line-height: 1.1; } .wxf .d .mm { font-weight: 600; white-space: nowrap; }
+
+.card { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transition: opacity .6s; background: inherit; }
+.card.on { opacity: 1; }
+.card .ph { flex: 0 0 48%; min-height: 0; overflow: hidden; background: #000; }
+.card .ph img { position: static; width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .tx > * { flex-shrink: 0; }
+.card .tx { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .4em; padding: 1.1em 1.3em; overflow: hidden; position: relative; }
+.card.wide { flex-direction: row; } .card.wide .ph { flex-basis: 46%; }
+.card.noimg .tx { justify-content: center; }
+.card .lb { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: .8em; opacity: .7; }
+.card .hd { font-weight: 800; font-size: 1.45em; line-height: 1.25; padding-bottom: .05em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .ft { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 1em; }
+.card .dt { font-size: .85em; opacity: .65; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .ds { flex: 0 1 auto !important; min-height: 0; line-height: 1.4; opacity: .9; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+.card .qr { display: flex; align-items: flex-end; gap: .5em; text-align: right; }
+.card .qr canvas { flex-shrink: 0; width: 4.6em; height: 4.6em; image-rendering: pixelated; border-radius: .2em; }
+.card .qr small { font-size: .7em; opacity: .65; max-width: 7em; line-height: 1.25; }

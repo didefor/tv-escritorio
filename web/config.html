@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TV Escritório · Configuração</title>
+<link rel="stylesheet" href="config.css">
+</head>
+<body>
+<header class="top">
+  <h1>Configuração da TV</h1>
+  <span id="status" class="muted" role="status"></span>
+  <span class="grow"></span>
+  <span id="ver" class="muted"></span>
+  <button id="show">Ver a TV</button>
+  <button id="save" class="primary" disabled>Salvar e aplicar</button>
+</header>
+<main>
+  <section class="layout">
+    <div class="row">
+      <h2>Layout</h2>
+      <span class="grow"></span>
+      <select id="preset" aria-label="Aplicar um modelo de layout"><option value="">Aplicar modelo…</option></select>
+      <button id="addzone">Adicionar zona</button>
+    </div>
+    <p class="muted">Arraste as zonas para mover e o canto inferior direito para mudar o tamanho.</p>
+    <div id="canvas"></div>
+  </section>
+  <section id="panel" class="panel"></section>
+</main>
+<script src="shared.js"></script>
+<script src="config.js"></script>
+</body>
+</html>
