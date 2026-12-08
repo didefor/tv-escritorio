@@ -1,5 +1,5 @@
 # A cada envio para o main: compila o instalador e publica uma nova versao.
-# Os aplicativos instalados encontram a versao nova e se atualizam sozinhos.
+# Os aplicativos instalados encontram a versao nova (latest.yml) e se atualizam sozinhos.
 name: Publicar versao
 
 on:
@@ -18,14 +18,31 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       # numero da versao: 2.1.<numero da execucao>, sempre crescente
-      - run: npm version "2.1.${{ github.run_number }}" --no-git-tag-version
-      - run: npx electron-builder --win nsis --x64 --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Definir versao
+        id: ver
+        shell: bash
+        run: |
+          v="2.1.${{ github.run_number }}"
+          npm version "$v" --no-git-tag-version
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+      - name: Compilar instalador
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Publicar versao
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.v }}
+          name: ${{ steps.ver.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/TV-Escritorio-Instalador-${{ steps.ver.outputs.v }}.exe
+            dist/TV-Escritorio-Instalador-${{ steps.ver.outputs.v }}.exe.blockmap
+            dist/latest.yml
