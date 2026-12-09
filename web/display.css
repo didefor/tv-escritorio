@@ -58,17 +58,19 @@ body.mouse #bar { opacity: 1; pointer-events: auto; transform: none; }
 
 .card { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transition: opacity .6s; background: inherit; }
 .card.on { opacity: 1; }
-.card .ph { flex: 0 0 48%; min-height: 0; overflow: hidden; background: #000; }
+.card .ph { flex: 0 0 42%; min-height: 0; overflow: hidden; background: #000; }
 .card .ph img { position: static; width: 100%; height: 100%; object-fit: cover; display: block; }
 .card .tx > * { flex-shrink: 0; }
 .card .tx { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .4em; padding: 1.1em 1.3em; overflow: hidden; position: relative; }
-.card.wide { flex-direction: row; } .card.wide .ph { flex-basis: 46%; }
+.card.wide { flex-direction: row; } .card.wide .ph { flex-basis: 42%; }
 .card.noimg .tx { justify-content: center; }
 .card .lb { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: .8em; opacity: .7; }
 .card .hd { font-weight: 800; font-size: 1.45em; line-height: 1.25; padding-bottom: .05em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.card .ft { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 1em; }
-.card .dt { font-size: .85em; opacity: .65; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card .ds { flex: 0 1 auto !important; min-height: 0; line-height: 1.4; opacity: .9; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+.card .dt { font-size: .8em; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -.15em; }
+.card .ds { line-height: 1.4; font-size: .92em; overflow: hidden; opacity: .9; }
+.card .ds .sp { float: right; width: 0; }
+.card .ds .qr { float: right; clear: right; margin: .5em 0 0 1em; }
+.card .ds .qr canvas { display: block; }
 .card .qr { display: flex; align-items: flex-end; gap: .5em; text-align: right; }
 .card .qr canvas { flex-shrink: 0; width: 4.6em; height: 4.6em; image-rendering: pixelated; border-radius: .2em; }
 .card .qr small { font-size: .7em; opacity: .65; max-width: 7em; line-height: 1.25; }

@@ -39,9 +39,13 @@ function parseFeed(xml) {
     // resumo e foto: o HTML do feed e so lido, nunca exibido como HTML
     const html = (byName(n, 'encoded')[0] || n.querySelector('description, summary') || {}).textContent || ''
     const body = new DOMParser().parseFromString(html, 'text/html')
+    const clean = t => t.replace(/\s+/g, ' ').replace(/\s*(The post|O post) .*$/, '').trim()
     const summ = (n.querySelector('description, summary') || {}).textContent || ''
-    const desc = (/</.test(summ) ? new DOMParser().parseFromString(summ, 'text/html').body.textContent : summ || body.body.textContent)
-      .replace(/\s+/g, ' ').replace(/\s*(The post|O post) .*$/, '').trim().slice(0, 600)
+    const short = clean(/</.test(summ) ? new DOMParser().parseFromString(summ, 'text/html').body.textContent : summ)
+    // texto completo da materia (content:encoded), paragrafo por paragrafo, quando o feed manda
+    const paras = [...body.querySelectorAll('p')].map(p => clean(p.textContent)).filter(t => t.length > 40 && !/^(Leia|Veja) (também|mais)/i.test(t))
+    const full = paras.join(' ')
+    const desc = (full.length > short.length ? full : short || clean(body.body.textContent)).slice(0, 1500)
     let image = ''
     for (const m of [...byName(n, 'content'), ...byName(n, 'thumbnail'), ...n.querySelectorAll('enclosure')]) {
       const u = m.getAttribute('url'), t = m.getAttribute('type') || m.getAttribute('medium') || 'image'

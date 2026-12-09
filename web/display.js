@@ -280,23 +280,33 @@ const MAKE = {
           const tx = $('div', 'tx')
           if (it.label) tx.append($('div', 'lb', it.label))
           tx.append($('div', 'hd', n.title))
-          if (n.desc) tx.append($('div', 'ds', n.desc))
-          // rodape: data a esquerda, QR code a direita
-          const ft = $('div', 'ft'), when = $('div', 'dt')
-          if (n.date) when.textContent = `${n.date.getDate()}/${pad(n.date.getMonth() + 1)}/${n.date.getFullYear()} · ${pad(n.date.getHours())}:${pad(n.date.getMinutes())}`
-          ft.append(when)
+          if (n.date) tx.append($('div', 'dt', `${n.date.getDate()}/${pad(n.date.getMonth() + 1)}/${n.date.getFullYear()} · ${pad(n.date.getHours())}:${pad(n.date.getMinutes())}`))
+          // resumo: ocupa o resto do cartao e contorna o QR code no canto de baixo
+          const ds = $('div', 'ds'), spacer = $('div', 'sp'), body = document.createTextNode('')
           const q = it.qr && n.link ? qr(n.link) : null
-          if (q) { const f = $('div', 'qr'); f.title = 'Notícia completa'; f.append(q); ft.append(f) }
-          if (n.date || q) tx.append(ft)
+          if (q) { const f = $('div', 'qr'); f.title = 'Notícia completa'; f.append(q); ds.append(spacer, f) }
+          ds.append(body)
+          tx.append(ds)
           card.append(tx)
           el.append(card)
-          // o resumo mostra so as linhas inteiras que cabem
-          const ds = tx.querySelector('.ds')
-          if (ds) {
-            const lh = parseFloat(getComputedStyle(ds).lineHeight) || 20
-            ds.style.webkitLineClamp = Math.max(1, Math.floor(ds.clientHeight / lh))
-            if (ds.clientHeight < lh * 0.9) ds.remove()
+          const words = (n.desc || '').split(' ').filter(Boolean)
+          const fit = () => {
+            if (!ds.isConnected) return
+            let used = 0
+            const cs = getComputedStyle(tx), gap = parseFloat(cs.rowGap) || 0
+            for (const c of tx.children) if (c !== ds) used += c.offsetHeight + gap
+            const h = tx.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used
+            ds.style.height = Math.max(0, h) + 'px'
+            if (q) { const b = ds.querySelector('.qr'); spacer.style.height = Math.max(0, h - b.offsetHeight - parseFloat(getComputedStyle(b).marginTop) - 1) + 'px' }
+            // maior quantidade de palavras que cabe sem cortar linha
+            const fits = k => { body.textContent = words.slice(0, k).join(' ') + (k < words.length ? '…' : ''); return ds.scrollHeight <= ds.clientHeight + 1 }
+            let lo = 0, hi = words.length
+            if (fits(hi)) return
+            while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fits(m)) lo = m; else hi = m - 1 }
+            fits(lo)
           }
+          fit()
+          document.fonts.ready.then(fit)
           requestAnimationFrame(() => card.classList.add('on'))
           const old = prev
           prev = card
