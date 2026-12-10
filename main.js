@@ -30,7 +30,7 @@ let configWin = null
 let config = { version: 1, zones: [] }
 
 // ---------- configuracao ----------
-const KINDS = ['image', 'video', 'youtube', 'web', 'clock', 'calendar', 'weather', 'rss', 'market', 'embed', 'quotes', 'ticker', 'notice']
+const KINDS = ['image', 'slides', 'video', 'youtube', 'web', 'clock', 'calendar', 'weather', 'rss', 'market', 'embed', 'quotes', 'ticker', 'notice']
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '')
 const num = (v, min, max, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d }
 const color = v => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : undefined)
@@ -52,6 +52,14 @@ function cleanItem(i) {
       o.file = mediaName(i.file); o.name = str(i.name, 200); o.fit = i.fit === 'cover' ? 'cover' : 'contain'
       if (i.kind === 'video') o.sound = !!i.sound
       if (!o.file) return null
+      break
+    case 'slides':
+      o.files = (Array.isArray(i.files) ? i.files : []).slice(0, 300).map(f => ({ file: mediaName(f && f.file), name: str(f && f.name, 200) })).filter(f => f.file)
+      o.fit = i.fit === 'cover' ? 'cover' : 'contain'
+      o.slide_s = num(i.slide_s, 2, 3600, 8)
+      o.effect = ['fade', 'slide', 'zoom'].includes(i.effect) ? i.effect : 'fade'
+      o.shuffle = !!i.shuffle
+      if (!o.files.length) return null
       break
     case 'youtube':
       o.video_id = /^[\w-]{11}$/.test(i.video_id) ? i.video_id : ''
@@ -123,7 +131,7 @@ function writeConfig(c) {
 async function cleanMedia() {
   const used = new Set()
   for (const f of [CFG, CFG + '.bak']) {
-    try { for (const z of JSON.parse(fs.readFileSync(f, 'utf8')).zones) for (const i of z.items) if (i.file) used.add(i.file) } catch {}
+    try { for (const z of JSON.parse(fs.readFileSync(f, 'utf8')).zones) for (const i of z.items) { if (i.file) used.add(i.file); for (const f of i.files || []) used.add(f.file) } } catch {}
   }
   for (const f of await fsp.readdir(MEDIA).catch(() => [])) {
     if (!used.has(f)) {

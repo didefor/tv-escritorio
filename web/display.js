@@ -78,6 +78,39 @@ const MAKE = {
     im.src = mediaBase + encodeURIComponent(it.file)
     el.append(im)
   },
+  slides(it, el, api) {
+    let order = it.files.map(f => f.file)
+    const mix = () => { if (it.shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] } }
+    mix()
+    const box = $('div', 'slides fx-' + it.effect + (it.fit === 'cover' ? ' cover' : ''))
+    box.style.setProperty('--dur', it.slide_s + 's')
+    el.append(box)
+    let k = 0, cur = null, t = 0, bad = 0, first = true
+    // carrega a imagem antes de trocar; imagem com defeito e pulada
+    const load = () => {
+      if (k >= order.length) {
+        // fim da sequencia: passa para o proximo conteudo da zona, ou recomeca
+        if (!api.single && !it.duration_s && !first) return api.next()
+        k = 0; mix()
+      }
+      const im = new Image(), file = order[k++]
+      im.onload = () => {
+        bad = 0
+        const s = $('div', 'sl')
+        s.append(im)
+        box.append(s)
+        requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('on')))
+        if (cur) { const old = cur; old.classList.add('out'); setTimeout(() => old.remove(), 1300) }
+        cur = s
+        if (first) { first = false; api.ready() }
+        t = setTimeout(load, it.slide_s * 1000)
+      }
+      im.onerror = () => { if (++bad >= order.length) return api.fail(); load() }
+      im.src = mediaBase + encodeURIComponent(file)
+    }
+    load()
+    api.onStop(() => clearTimeout(t))
+  },
   video(it, el, api) {
     const v = document.createElement('video')
     v.muted = !it.sound
@@ -482,7 +515,7 @@ class Zone {
         this.clear()
         requestAnimationFrame(() => o.el.classList.add('on'))
         if (old) setTimeout(() => this.kill(old), 700)
-        const endless = it.kind === 'video' && !it.duration_s
+        const endless = (it.kind === 'video' || it.kind === 'slides') && !it.duration_s
         if (!single && !endless) this.later(() => api.next(), (it.duration_s || 10) * 1000)
       },
     }

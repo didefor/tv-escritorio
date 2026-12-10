@@ -56,3 +56,12 @@ dialog footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 
 .top .updbox button.ready { background: #ffd166; border-color: #ffd166; color: #17211e; font-weight: 700; }
 @keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .cbell.on { animation: none; } }
+
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; max-height: 330px; overflow: auto; padding: 2px; }
+.thumbs:empty { display: none; }
+.thumb { position: relative; margin: 0; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #0d1210; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb .n { position: absolute; left: 5px; top: 5px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: rgb(0 0 0 / .7); color: #fff; font-size: 12px; font-weight: 700; text-align: center; line-height: 20px; }
+.thumb .acts { position: absolute; inset: auto 0 0 0; display: flex; justify-content: flex-end; gap: 4px; padding: 4px; background: linear-gradient(transparent, rgb(0 0 0 / .65)); opacity: 0; transition: opacity .15s; }
+.thumb:hover .acts, .thumb:focus-within .acts { opacity: 1; }
+.thumb .acts button { min-height: 26px; padding: 0 8px; font-size: 13px; }

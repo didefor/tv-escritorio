@@ -48,6 +48,7 @@ window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault()
 function summary(it) {
   switch (it.kind) {
     case 'image': case 'video': return it.name || 'arquivo'
+    case 'slides': return `${it.files.length} ${it.files.length === 1 ? 'imagem' : 'imagens'} · ${it.slide_s} s cada`
     case 'youtube': return it.list_id ? 'playlist' : it.video_id
     case 'web': try { return new URL(it.url).host } catch { return it.url }
     case 'weather': return `${it.city} · ${{ today: 'hoje', full: 'completo' }[it.mode] || '7 dias'}`
@@ -165,7 +166,7 @@ function drawPanel() {
     z.items.length ? h('ol', { class: 'items' }, z.items.map((it, i) => h('li', null,
       h('div', { class: 'grow' }, h('b', null, KINDS[it.kind]), h('small', null, summary(it) || ' ')),
       z.items.length > 1 && h('label', { class: 'dur', title: 'Tempo na tela, em segundos' },
-        h('input', { type: 'number', min: 2, max: 86400, value: it.duration_s ?? '', placeholder: it.kind === 'video' ? 'até o fim' : '10', 'aria-label': 'Segundos',
+        h('input', { type: 'number', min: 2, max: 86400, value: it.duration_s ?? '', placeholder: it.kind === 'video' || it.kind === 'slides' ? 'até o fim' : '10', 'aria-label': 'Segundos',
           oninput: e => { it.duration_s = e.target.value ? Number(e.target.value) : null; changed() } }), 's'),
       h('button', { 'aria-label': 'Subir', disabled: i === 0, onclick: () => { z.items.splice(i - 1, 0, z.items.splice(i, 1)[0]); drawPanel(); drawCanvas(); changed() } }, '↑'),
       h('button', { 'aria-label': 'Descer', disabled: i === z.items.length - 1, onclick: () => { z.items.splice(i + 1, 0, z.items.splice(i, 1)[0]); drawPanel(); drawCanvas(); changed() } }, '↓'),
@@ -177,7 +178,7 @@ function drawPanel() {
 
 // ---------- editor de item ----------
 const DEFAULTS = {
-  image: { fit: 'contain' }, video: { fit: 'contain', sound: false }, youtube: { sound: false }, web: { zoom: 1, reload_min: 0 },
+  image: { fit: 'contain' }, slides: { files: [], fit: 'cover', slide_s: 8, effect: 'fade', shuffle: false }, video: { fit: 'contain', sound: false }, youtube: { sound: false }, web: { zoom: 1, reload_min: 0 },
   clock: { seconds: false }, calendar: { grid: true }, weather: { mode: 'week' }, rss: { mode: 'ticker', speed: 1, max: 15, label: '', qr: true, card_s: 12 },
   embed: { code: '' },
   market: { theme: 'dark', rows: [
@@ -220,6 +221,32 @@ function editItem(z, kind, orig) {
       } }, 'Escolher arquivo…'))),
     choose('fit', 'Ajuste na zona', [['contain', 'Inteiro (pode sobrar borda)'], ['cover', 'Preencher (pode cortar)']]))
     if (kind === 'video') fields.push(check('sound', 'Tocar com som'))
+  }
+  if (kind === 'slides') {
+    const grid = h('div', { class: 'thumbs' })
+    const count = h('p', { class: 'muted' })
+    const draw = () => {
+      count.textContent = it.files.length ? `${it.files.length} ${it.files.length === 1 ? 'imagem' : 'imagens'} — na ordem em que vão passar` : 'Nenhuma imagem ainda'
+      grid.replaceChildren(...it.files.map((f, i) => h('figure', { class: 'thumb' },
+        h('img', { src: mediaBase + f.file, alt: f.name, title: f.name, loading: 'lazy' }),
+        h('span', { class: 'n' }, String(i + 1)),
+        h('div', { class: 'acts' },
+          h('button', { type: 'button', 'aria-label': 'Mover para antes', disabled: i === 0, onclick: () => { [it.files[i - 1], it.files[i]] = [it.files[i], it.files[i - 1]]; draw() } }, '←'),
+          h('button', { type: 'button', 'aria-label': 'Mover para depois', disabled: i === it.files.length - 1, onclick: () => { [it.files[i + 1], it.files[i]] = [it.files[i], it.files[i + 1]]; draw() } }, '→'),
+          h('button', { type: 'button', class: 'danger', 'aria-label': 'Tirar imagem', onclick: () => { it.files.splice(i, 1); draw() } }, '✕')))))
+    }
+    draw()
+    fields.push(h('div', { class: 'field' }, h('span', null, 'Imagens'), count, grid,
+      h('div', { class: 'row' }, h('button', { type: 'button', onclick: async () => {
+        const files = await window.api.importMedia('image')
+        it.files.push(...files.map(f => ({ file: f.file, name: f.name })))
+        draw()
+      } }, 'Adicionar imagens…'), h('small', null, 'Dá para escolher várias de uma vez (Ctrl ou Shift).'))),
+    h('div', { class: 'cols' },
+      field('Tempo de cada imagem (segundos)', bind('slide_s', h('input', { type: 'number', min: 2, max: 3600, value: it.slide_s }), Number)),
+      choose('effect', 'Transição', [['fade', 'Esmaecer'], ['slide', 'Deslizar'], ['zoom', 'Esmaecer com zoom lento']])),
+    choose('fit', 'Ajuste na zona', [['cover', 'Preencher (pode cortar)'], ['contain', 'Inteiro (pode sobrar borda)']]),
+    check('shuffle', 'Ordem aleatória'))
   }
   if (kind === 'youtube') {
     const inp = h('input', { value: it.list_id ? `https://www.youtube.com/playlist?list=${it.list_id}` : it.video_id ? `https://youtu.be/${it.video_id}` : '', placeholder: 'https://www.youtube.com/watch?v=…' })
@@ -307,6 +334,8 @@ function editItem(z, kind, orig) {
 
   const problem = () => {
     if ((kind === 'image' || kind === 'video') && !it.file) return 'Escolha um arquivo.'
+    if (kind === 'slides' && !it.files.length) return 'Adicione ao menos uma imagem.'
+    if (kind === 'slides' && !(it.slide_s >= 2 && it.slide_s <= 3600)) return 'O tempo de cada imagem vai de 2 a 3600 segundos.'
     if (kind === 'youtube' && !it.video_id && !it.list_id) return 'Link do YouTube não reconhecido.'
     if ((kind === 'web' || kind === 'rss') && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(it.url || '')) return 'Digite um endereço começando com https://'
     if (kind === 'weather' && !Number.isFinite(it.lat)) return 'Busque e escolha uma cidade.'

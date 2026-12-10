@@ -116,3 +116,18 @@ body.mouse #bar { opacity: 1; pointer-events: auto; transform: none; }
 .wx2.today .big { display: flex; align-items: center; gap: .3em; }
 .wx2.full .next .wi { width: 3.2em; height: 3.2em; }
 .wx2.full .next .dn, .wx2.full .next .mm { font-size: 1.1em; }
+
+/* slides */
+.slides { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.slides .sl { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease, transform 1.1s cubic-bezier(.22,.61,.36,1); }
+.slides .sl img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.slides.cover .sl img { object-fit: cover; }
+.slides .sl.on { opacity: 1; }
+.slides .sl.out { opacity: 0; }
+.slides.fx-slide .sl { opacity: 1; transform: translateX(100%); }
+.slides.fx-slide .sl.on { transform: none; }
+.slides.fx-slide .sl.out { opacity: 1; transform: translateX(-100%); }
+.slides.fx-zoom .sl img { transform: scale(1); }
+.slides.fx-zoom .sl.on img { animation: kb calc(var(--dur) + 1.5s) linear both; }
+@keyframes kb { from { transform: scale(1); } to { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .slides .sl, .slides .sl img { transition: opacity .6s; animation: none !important; transform: none !important; } }

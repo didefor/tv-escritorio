@@ -1,7 +1,7 @@
 'use strict'
 // Usado pela tela de exibicao e pela configuracao.
 const KINDS = {
-  image: 'Imagem', video: 'Vídeo', youtube: 'YouTube', web: 'Site', clock: 'Relógio', calendar: 'Calendário',
+  image: 'Imagem', slides: 'Slides (várias imagens)', video: 'Vídeo', youtube: 'YouTube', web: 'Site', clock: 'Relógio', calendar: 'Calendário',
   weather: 'Previsão do tempo', rss: 'Notícias (RSS)', market: 'Cotações automáticas (TradingView)', embed: 'Código incorporado (Embed)', quotes: 'Cotações digitadas',
   ticker: 'Letreiro', notice: 'Aviso',
 }
